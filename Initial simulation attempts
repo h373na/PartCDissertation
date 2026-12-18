@@ -1,1 +1,17 @@
 
+import stdpopsim as sim
+import msprime 
+import tskit
+
+#choose species for simulation:
+species = sim.get_species("HomSap") #Homo sapiens
+engine = sim.get_engine("msprime") #msprime engine
+contig = species.get_contig(length = 1e6, mutation_rate =  2.35e-08)
+samples = samples = {
+    "YRI": 20,
+    "CEU": 20,
+    "CHB": 20
+}
+ts = engine.simulate(species.get_demographic_model("OutOfAfrica_3G09"), contig = contig, samples = samples)
+
+print(ts)
