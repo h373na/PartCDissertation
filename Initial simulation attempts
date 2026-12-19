@@ -1,8 +1,10 @@
-
+# %%
 import stdpopsim as sim
 import msprime 
 import tskit
+import random
 
+# %%
 #choose species for simulation:
 species = sim.get_species("HomSap") #Homo sapiens
 engine = sim.get_engine("msprime") #msprime engine
@@ -12,6 +14,70 @@ samples = samples = {
     "CEU": 20,
     "CHB": 20
 }
+
 ts = engine.simulate(species.get_demographic_model("OutOfAfrica_3G09"), contig = contig, samples = samples)
 
+
+
+# %%
 print(ts)
+
+# %%
+from IPython.display import SVG, display
+
+# %%
+tree = ts.first()
+
+display(tree.draw_svg())
+
+tree = ts.at(500000)
+
+display(tree.draw_svg())
+
+# %%
+
+breakpoints = ts.breakpoints(as_array=True)
+
+len(breakpoints)
+
+# %%
+species =sim.get_species("HomSap")
+model = sim.PiecewiseConstantSize(10000)
+contig = species.get_contig(length=1e6)
+engine = sim.get_engine("msprime")
+tree = list()
+
+for seed in range(1, 31): #so, i believe python doesn't index over final value in 'range'
+
+    ts = engine.simulate(
+        model,
+        contig,
+        {"pop_0": 20},
+        seed=seed
+    )
+
+
+    
+    ts.dump(f"replicate_{seed}.trees") #generates 30 independent siumulated datasets under same genetic parameters - dumpcreates a new file for each one 
+    tree.append(ts)
+
+
+
+# %%
+
+for i in range(1,31):
+  ts = tree[i-1]
+  breakpoints = ts.breakpoints(as_array=True)
+  random_breakpoint = random.choice(breakpoints)
+  marg = ts.at(random_breakpoint)
+  display(f"Marginal tree of sample {i} at position {random_breakpoint}:")
+  display(marg.draw_svg())
+
+
+
+# %%
+
+
+
+
+
